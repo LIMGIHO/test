@@ -37,7 +37,15 @@ export class DeviceWebSocketClient implements DeviceClient {
     this.ws.on('message', (data) => {});
   }
 
-  private send(request: DeviceWebSocketRequest);
+  private send(request: DeviceWebSocketRequest) {
+    this.ws.send(JSON.stringify(request));
+  }
 
-  getDevices(): Promise<Device[]> {}
+  getDevices(): Promise<Device[]> {
+    const request: DeviceWebSocketRequest = {
+      type: 'GET_DEVICES',
+    };
+    const response = this.send(request);
+    return response.data;
+  }
 }

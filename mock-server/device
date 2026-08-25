@@ -1,7 +1,0 @@
-export class WebSocketServer {
-  constructor() {
-    const wss = new WebSocketServer({
-      port: 4001,
-    });
-  }
-}
