@@ -1,0 +1,6 @@
+allowBuilds:
+  esbuild: true
+
+overrides:
+  caniuse-lite: 1.0.30001809
+  electron-to-chromium: 1.5.413

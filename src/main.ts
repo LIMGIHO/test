@@ -1,16 +1,25 @@
+import { existsSync } from 'node:fs';
+import { loadEnvFile } from 'node:process';
+
+import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+
 import { AppModule } from './app.module';
-import { LoggerService } from './common/logger/logger.service';
-import { AllExceptionsFilter } from './common/filters/all-exception.filter';
-import { MockWebSocketServer } from '../mock-server/websocket-server';
+
+if (existsSync('.env')) {
+  loadEnvFile();
+}
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.useGlobalFilters(new AllExceptionsFilter(app.get(LoggerService)));
-
-  const mockServer = new MockWebSocketServer();
-  mockServer.start();
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      whitelist: true,
+    }),
+  );
 
   await app.listen(process.env.PORT ?? 3000);
 }
-bootstrap();
+
+void bootstrap();

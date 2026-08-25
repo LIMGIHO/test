@@ -1,34 +1,49 @@
 {
-  "name": "device-automation-assignment",
+  "name": "reservation-relay-practice",
   "version": "1.0.0",
   "private": true,
   "scripts": {
     "start": "nest start",
     "start:dev": "nest start --watch",
+    "start:prod": "node dist/main.js",
     "build": "nest build",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit --incremental false",
+    "lint": "eslint \"src/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.ts\""
   },
   "dependencies": {
+    "@nestjs/axios": "^4.0.1",
     "@nestjs/common": "^11.1.0",
     "@nestjs/core": "^11.1.0",
     "@nestjs/platform-express": "^11.1.0",
-    "@nestjs/platform-ws": "^11.1.0",
-    "@nestjs/websockets": "^11.1.0",
+    "axios": "^1.11.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",
     "node-json-db": "^2.3.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2",
-    "ws": "^8.18.3"
+    "rxjs": "^7.8.2"
   },
   "devDependencies": {
-     "@nestjs/cli": "^11.0.0",
+    "@eslint/js": "^10.0.1",
+    "@nestjs/cli": "^11.0.0",
     "@nestjs/testing": "^11.1.0",
     "@types/node": "^22.0.0",
-    "@types/ws": "^8.18.1",
+    "@types/supertest": "^6.0.3",
+    "eslint": "^10.0.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.4",
+    "globals": "^16.3.0",
+    "nock": "^14.0.10",
+    "prettier": "^3.6.2",
+    "supertest": "^7.1.4",
     "typescript": "^5.9.0",
+    "typescript-eslint": "^8.41.0",
     "vitest": "^3.2.0"
-  }
+  },
+  "engines": {
+    "node": "^22.13.0 || >=24"
+  },
+  "packageManager": "pnpm@11.23.0"
 }
