@@ -31,4 +31,12 @@ export class Job {
     this.startedAt = startedAt;
     this.completedAt = completedAt;
   }
+
+  changeStatus(status: JobStatus) {
+    this.status = status;
+  }
+
+  setComplete(date: string = new Date().toISOString()) {
+    this.completedAt = date;
+  }
 }

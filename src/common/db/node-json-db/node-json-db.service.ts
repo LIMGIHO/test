@@ -1,8 +1,11 @@
 import { Config, JsonDB } from 'node-json-db';
-import { DEVICE_LIST } from './device-mock-data';
 import { Device } from 'src/device/entity/device.entity';
+import { DEVICE_LIST } from './device-mock-data';
+import { Injectable } from '@nestjs/common';
+import { Job, JobStatus } from 'src/job/entity/job.entity';
 
-export class NodeJsonDB {
+@Injectable()
+export class NodeJsonDBService {
   private db: any;
 
   constructor() {
@@ -35,7 +38,7 @@ export class NodeJsonDB {
     return await this.db.getData('/jobs');
   }
 
-  async getJobById(jobId: string): Promise<any | undefined> {
+  async getJobById(jobId: string): Promise<Job | undefined> {
     const index = await this.db.getIndex('/jobs', jobId, 'jobId');
     if (index === -1) {
       return undefined;
@@ -44,10 +47,18 @@ export class NodeJsonDB {
     return job;
   }
 
-  async addJob(job: any): Promise<void> {
+  async addJob(job: Job): Promise<void> {
     const jobs = await this.getJobs();
     jobs.push(job);
     await this.db.push('/jobs', jobs);
+  }
+
+  async deleteJob(jobId: string): Promise<void> {
+    const index = await this.db.getIndex('/jobs', jobId, 'jobId');
+    if (index === -1) {
+      return;
+    }
+    await this.db.delete(`/jobs[${index}]`);
   }
 
   async updateDeviceStatus(deviceId: string, status: string): Promise<void> {
@@ -59,5 +70,24 @@ export class NodeJsonDB {
       devices[deviceIndex].deviceStatus = status;
       await this.db.push('/devices', devices);
     }
+  }
+
+  async updateJobStatus(jobId: string, status: JobStatus): Promise<void> {
+    const index = await this.db.getIndex('/jobs', jobId, 'jobId');
+    if (index === -1) {
+      return;
+    }
+    await this.db.push(`/jobs[${index}]/status`, status);
+  }
+
+  async updateJobCompleteAt(
+    jobId: string,
+    date: string = new Date().toISOString(),
+  ): Promise<void> {
+    const index = await this.db.getIndex('/jobs', jobId, 'jobId');
+    if (index === -1) {
+      return;
+    }
+    await this.db.push(`/jobs[${index}]/completeAt`, date);
   }
 }

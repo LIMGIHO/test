@@ -69,8 +69,8 @@ export class DevicesHandler {
     const job = new Job(
       crypto.randomUUID(),
       message.deviceId,
-      JobStatus.RUNNING,
       message?.job?.command + '',
+      JobStatus.RUNNING,
       new Date().toISOString(),
       '',
       '',

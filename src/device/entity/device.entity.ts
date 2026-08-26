@@ -14,4 +14,8 @@ export class Device {
     this.name = name;
     this.deviceStatus = DeviceStatus.OFFLINE;
   }
+
+  changeStatus(status: DeviceStatus) {
+    this.deviceStatus = status;
+  }
 }

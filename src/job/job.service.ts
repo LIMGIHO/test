@@ -1,14 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { DeviceWebSocketClient } from 'src/common/client/device-websocket.client';
 import { Job } from './entity/job.entity';
+import { NodeJsonDBService } from 'src/common/db/node-json-db/node-json-db.service';
 
 @Injectable()
 export class JobService {
-  constructor(
-    private readonly deviceWebsocketClient: DeviceWebSocketClient
-  ) {}
+  constructor(private readonly dbService: NodeJsonDBService) {}
 
-  getJobById(jobId: string): Promise<Job> {
-    return this.deviceWebsocketClient.getJobById(jobId);
+  createJobId() {
+    return crypto.randomUUID();
+  }
+
+  async getJobById(jobId: string): Promise<Job | undefined> {
+    return await this.dbService.getJobById(jobId);
   }
 }

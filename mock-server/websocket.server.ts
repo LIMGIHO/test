@@ -1,35 +1,14 @@
 import WebSocket, { WebSocketServer } from 'ws';
-import { WebSocketRequest } from 'src/common/client/device-websocket.client';
-import { DevicesHandler } from './handlers/device.handler';
-import { JobHandler } from './handlers/job.handler';
-import { MESSAGE_TYPE } from 'src/common/constants/types';
-
-type WebSocketHandler = (
-  message: WebSocketRequest,
-  ws: WebSocket,
-) => Promise<void>;
+import { DevicesHandler } from '../src/device/device.handler';
+import { JobHandler } from '../src/job/job.handler';
 
 export class MockWebSocketServer {
   private ws: WebSocketServer;
-  private readonly handlers: Record<string, WebSocketHandler>;
 
-  constructor(
-    private readonly devicesHandler: DevicesHandler,
-    private readonly jobHandler: JobHandler,
-  ) {
+  constructor() {
     this.ws = new WebSocketServer({
-      port: 4002,
+      port: 4001,
     });
-
-    this.handlers = {
-      [MESSAGE_TYPE.GET_DEVICES]: this.devicesHandler.getDevices.bind(
-        this.devicesHandler,
-      ),
-      [MESSAGE_TYPE.SET_DEVICE_JOB]: this.devicesHandler.setDeviceJob.bind(
-        this.devicesHandler,
-      ),
-      [MESSAGE_TYPE.GET_JOB]: this.jobHandler.getJob.bind(this.jobHandler),
-    };
   }
 
   start() {
@@ -37,27 +16,26 @@ export class MockWebSocketServer {
       ws.on('message', async (data) => {
         const message = JSON.parse(data.toString());
 
-        const handler = this.handlers[message.type];
+        try {
+          // 실제 모바일 디바이스가 작업하는 것처럼 처리
+          await new Promise((resolve) => setTimeout(resolve, 1000));
 
-        if (!handler) {
+          ws.send(
+            JSON.stringify({
+              success: true,
+              jobId: message.jobId,
+            }),
+          );
+        } catch (error) {
           ws.send(
             JSON.stringify({
               success: false,
-              type: message.type,
-              requestId: message.requestId,
-              message: `Unsupport type : (${message.type}).`,
+              jobId: message.jobId,
+              message: error instanceof Error ? error.message : 'Unknown error',
             }),
           );
-          return;
         }
-
-        await handler(message, ws);
       });
     });
-
-    /**
-     * TODO
-     * 에러 시 재접속 처리 추가
-     */
   }
 }

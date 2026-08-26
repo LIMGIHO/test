@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DeviceStatus } from '../src/device/entity/device.entity';
-import { DevicesHandler } from 'mock-server/handlers/device.handler';
+import { DevicesHandler } from 'src/device/device.handler';
 import { WebSocketServerService } from 'mock-server/websocket.server.service';
 import { ERROR_MESSAGE } from 'src/common/constants/message.constant';
 import { MESSAGE_TYPE } from 'src/common/constants/types';
-import { JobHandler } from 'mock-server/handlers/job.handler';
+import { JobHandler } from 'src/job/job.handler';
 
 const send = vi.fn();
 const ws = {

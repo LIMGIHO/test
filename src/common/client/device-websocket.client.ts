@@ -1,51 +1,31 @@
 import { ERROR_MESSAGE } from 'src/common/constants/message.constant';
-import { Device } from '../../device/entity/device.entity';
 import WebSocket from 'ws';
-import { JobRequest } from '../../device/device.service';
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { Job } from 'src/job/entity/job.entity';
-import { MESSAGE_TYPE } from '../constants/types';
-
-export interface DeviceClient {
-  getDevices(): Promise<Device[]>;
-}
 
 export interface WebSocketRequest {
-  type: string;
-  requestId?: string;
-  deviceId?: string;
-  job?: JobRequest;
-  jobId?: string;
+  jobId: string;
+  deviceId: string;
+  command: string;
 }
 
-interface WebSocketResponse<T> {
+export interface WebSocketResponse {
   success: boolean;
-  type: string;
-  requestId: string;
-  message: string;
-  data: T;
+  jobId: string;
+  message?: string;
 }
-
-type DeviceWebSocketResponse =
-  | WebSocketResponse<Device[]>
-  | WebSocketResponse<void>;
-
-type DevicesCache = {
-  devices: Device[];
-  expiredAt: Date;
-};
 
 /**
  * 외부 Device WebSocket 서버와 통신한다.
  */
-export class DeviceWebSocketClient implements DeviceClient {
+export class WebSocketClient {
   private ws?: WebSocket;
   private connected: Promise<void>;
-  private requestQueue = new Map<
+  private jobQueue = new Map<
     string,
     {
-      resolve: (value: DeviceWebSocketResponse) => void;
+      resolve: (response: WebSocketResponse) => void;
       reject: (error: Error) => void;
+      timeout: NodeJS.Timeout;
     }
   >();
 
@@ -56,7 +36,7 @@ export class DeviceWebSocketClient implements DeviceClient {
   private async initialize(): Promise<void> {
     await this.connect();
     if (!this.ws) {
-      throw new Error('WebSocket connection failed');
+      throw new Error(ERROR_MESSAGE.WEBSOCKET_CONNECTION_FAILED);
     }
 
     await this.registerListeners(this.ws);
@@ -85,43 +65,35 @@ export class DeviceWebSocketClient implements DeviceClient {
     }
   }
 
-  private async registerListeners(ws: WebSocket): Promise<void> {
+  private registerListeners(ws: WebSocket): void {
     ws.on('message', (data) => {
-      const {
-        success,
-        type,
-        requestId,
-        data: responseData,
-        message,
-      } = JSON.parse(data.toString()) as WebSocketResponse<any>;
+      const { success, jobId, message } = JSON.parse(
+        data.toString(),
+      ) as WebSocketResponse;
 
-      const que = this.requestQueue.get(requestId);
-
-      if (!que) {
+      const job = this.jobQueue.get(jobId);
+      if (!job) {
         return;
       }
 
-      this.requestQueue.delete(requestId);
+      clearTimeout(job.timeout);
+      this.jobQueue.delete(jobId);
 
       if (!success) {
-        que.reject(
+        job.reject(
           new HttpException(
-            {
-              success: false,
-              message,
-              requestId,
-            },
+            message ?? ERROR_MESSAGE.DEVICE_JOB_CREATION_FAILED,
             HttpStatus.INTERNAL_SERVER_ERROR,
           ),
         );
         return;
       }
 
-      que.resolve(responseData);
+      job.resolve({ jobId, success });
     });
   }
 
-  private async send<T>(request: WebSocketRequest): Promise<T> {
+  async send(request: WebSocketRequest): Promise<WebSocketResponse> {
     try {
       await this.connected;
     } catch {
@@ -140,16 +112,16 @@ export class DeviceWebSocketClient implements DeviceClient {
 
     const ws = this.ws;
 
-    return new Promise<T>((resolve, reject) => {
-      const { requestId } = request;
+    return new Promise<WebSocketResponse>((resolve, reject) => {
+      const { jobId } = request;
 
-      if (!requestId) {
+      if (!jobId) {
         reject(new Error(ERROR_MESSAGE.REQUESTID_REQUIRED));
         return;
       }
 
       const timeout = setTimeout(() => {
-        this.requestQueue.delete(requestId);
+        this.jobQueue.delete(jobId);
         reject(
           new HttpException(
             ERROR_MESSAGE.WEBSOCKET_TIMEOUT,
@@ -158,69 +130,13 @@ export class DeviceWebSocketClient implements DeviceClient {
         );
       }, 3000);
 
-      this.requestQueue.set(requestId!, {
-        resolve: (value) => {
-          clearTimeout(timeout);
-          resolve(value as T);
-        },
-        reject: (error) => {
-          clearTimeout(timeout);
-          reject(error);
-        },
+      this.jobQueue.set(jobId, {
+        resolve,
+        reject,
+        timeout,
       });
 
       ws.send(JSON.stringify(request));
     });
-  }
-
-  private getDevicesRequest?: Promise<Device[]>;
-
-  async getDevices(): Promise<Device[]> {
-    /**
-     * 이미 처리중인 요청이 있다면 그 요청의 Promise를 반환한다.
-     */
-    if (this.getDevicesRequest) {
-      return this.getDevicesRequest;
-    }
-
-    const type = MESSAGE_TYPE.GET_DEVICES;
-    const requestId = crypto.randomUUID();
-    const request: WebSocketRequest = {
-      type,
-      requestId,
-    };
-    this.getDevicesRequest = this.send<Device[]>(request);
-
-    try {
-      return await this.getDevicesRequest;
-    } finally {
-      this.getDevicesRequest = undefined;
-    }
-  }
-
-  createDeviceJob(deviceId: string, job: JobRequest): Promise<Device> {
-    const type = MESSAGE_TYPE.SET_DEVICE_JOB;
-    const requestId = crypto.randomUUID();
-
-    const request: WebSocketRequest = {
-      type,
-      requestId,
-      deviceId,
-      job,
-    };
-
-    return this.send<Device>(request);
-  }
-
-  getJobById(jobId: string): Promise<Job> {
-    const type = MESSAGE_TYPE.GET_JOB;
-    const requestId = crypto.randomUUID();
-    const request: WebSocketRequest = {
-      type,
-      requestId,
-      jobId,
-    };
-
-    return this.send<Job>(request);
   }
 }

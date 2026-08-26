@@ -4,6 +4,7 @@ export const ERROR_MESSAGE = {
     `Device is not online(${status}}). Try again later.`,
   DEVICE_NOT_FOUND: 'Device not found',
   DEVICEID_REQUIRED: 'DeviceId is required',
+  DEVICE_JOB_CREATION_FAILED: 'Device job create failed.',
 
   JOBID_REQUIRED: 'JobId is Required',
   JOB_NOT_FOUND: 'Job not found',
