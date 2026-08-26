@@ -91,6 +91,6 @@ export class NodeJsonDBService {
     if (index === -1) {
       return;
     }
-    await this.db.push(`/jobs[${index}]/completeAt`, date);
+    await this.db.push(`/jobs[${index}]/completedAt`, date);
   }
 }

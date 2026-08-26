@@ -97,6 +97,10 @@ export class WebSocketClient {
 
       job.resolve({ jobId, success });
     });
+
+    ws.on('close', () => {
+      this.connected = this.initialize();
+    });
   }
 
   async send(request: WebSocketRequest): Promise<WebSocketResponse> {

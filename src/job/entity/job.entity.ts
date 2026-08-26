@@ -11,8 +11,8 @@ export class Job {
   public command: string;
   public status: string;
   public createdAt: string;
-  public startedAt: string;
-  public completedAt: string;
+  public startedAt?: string;
+  public completedAt?: string;
 
   constructor(
     jobId: string,

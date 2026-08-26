@@ -50,6 +50,23 @@
             "startedAt": "2026-08-26T13:36:14.422Z",
             "completedAt": "",
             "completeAt": "2026-08-26T13:36:15.437Z"
+        },
+        {
+            "jobId": "23363818-6b0a-447a-9cec-af6b9967cd38",
+            "deviceId": "DEVICE_001",
+            "command": "OPEN_APP",
+            "status": "COMPLETED",
+            "createdAt": "2026-08-26T14:10:03.005Z",
+            "startedAt": "",
+            "completedAt": "2026-08-26T14:10:04.011Z"
+        },
+        {
+            "jobId": "01054a0c-291b-4372-a94e-5e0d51039ca3",
+            "deviceId": "DEVICE_004",
+            "status": "COMPLETED",
+            "createdAt": "2026-08-26T14:10:04.048Z",
+            "startedAt": "",
+            "completedAt": "2026-08-26T14:10:05.052Z"
         }
     ]
 }
