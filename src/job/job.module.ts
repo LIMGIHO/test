@@ -7,5 +7,6 @@ import { JobService } from './job.service';
   imports: [CommonModule],
   controllers: [JobController],
   providers: [JobService],
+  exports: [JobService],
 })
 export class JobModule {}

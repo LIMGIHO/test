@@ -1,0 +1,55 @@
+{
+    "devices": [
+        {
+            "deviceId": "DEVICE_001",
+            "name": "Galaxy S25",
+            "deviceStatus": "ONLINE"
+        },
+        {
+            "deviceId": "DEVICE_002",
+            "name": "Galaxy S24",
+            "deviceStatus": "OFFLINE"
+        },
+        {
+            "deviceId": "DEVICE_003",
+            "name": "Galaxy Z Fold6",
+            "deviceStatus": "BUSY"
+        },
+        {
+            "deviceId": "DEVICE_004",
+            "name": "Galaxy Z Flip6",
+            "deviceStatus": "ONLINE"
+        },
+        {
+            "deviceId": "DEVICE_005",
+            "name": "Galaxy A55",
+            "deviceStatus": "OFFLINE"
+        }
+    ],
+    "jobs": [
+        {
+            "jobId": "3efca516-a832-4a61-9ee1-7d4c83067422",
+            "deviceId": "DEVICE_001",
+            "command": {
+                "command": "AUTOMATION"
+            },
+            "status": "COMPLETED",
+            "createdAt": "2026-08-26T12:16:48.694Z",
+            "startedAt": "2026-08-26T12:16:48.694Z",
+            "completedAt": "",
+            "completeAt": "2026-08-26T12:16:49.709Z"
+        },
+        {
+            "jobId": "f773e7eb-22c3-425d-bee9-c37ef9401dbc",
+            "deviceId": "DEVICE_004",
+            "command": {
+                "command": "OPEN_APP"
+            },
+            "status": "COMPLETED",
+            "createdAt": "2026-08-26T13:36:14.422Z",
+            "startedAt": "2026-08-26T13:36:14.422Z",
+            "completedAt": "",
+            "completeAt": "2026-08-26T13:36:15.437Z"
+        }
+    ]
+}

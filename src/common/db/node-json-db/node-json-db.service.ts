@@ -1,12 +1,12 @@
 import { Config, JsonDB } from 'node-json-db';
-import { Device } from 'src/device/entity/device.entity';
+import { Device, DeviceStatus } from 'src/device/entity/device.entity';
 import { DEVICE_LIST } from './device-mock-data';
 import { Injectable } from '@nestjs/common';
 import { Job, JobStatus } from 'src/job/entity/job.entity';
 
 @Injectable()
 export class NodeJsonDBService {
-  private db: any;
+  private db: JsonDB;
 
   constructor() {
     this.db = new JsonDB(new Config('mock-server/db', true, true, '/'));
@@ -22,20 +22,20 @@ export class NodeJsonDBService {
     }
   }
 
-  async getDevices(): Promise<any[]> {
-    return await this.db.getData('/devices');
+  async getDevices(): Promise<Device[]> {
+    return (await this.db.getData('/devices')) as Device[];
   }
 
   async getDeviceById(deviceId: string): Promise<Device | undefined> {
     const device = await this.db.find(
       '/devices',
-      (device) => device.deviceId === deviceId,
+      (device: Device) => device.deviceId === deviceId,
     );
-    return device;
+    return device as Device | undefined;
   }
 
-  async getJobs(): Promise<any[]> {
-    return await this.db.getData('/jobs');
+  async getJobs(): Promise<Job[]> {
+    return (await this.db.getData('/jobs')) as Job[];
   }
 
   async getJobById(jobId: string): Promise<Job | undefined> {
@@ -44,7 +44,7 @@ export class NodeJsonDBService {
       return undefined;
     }
     const job = await this.db.getObject(`/jobs[${index}]`);
-    return job;
+    return job as Job | undefined;
   }
 
   async addJob(job: Job): Promise<void> {
@@ -61,10 +61,13 @@ export class NodeJsonDBService {
     await this.db.delete(`/jobs[${index}]`);
   }
 
-  async updateDeviceStatus(deviceId: string, status: string): Promise<void> {
+  async updateDeviceStatus(
+    deviceId: string,
+    status: DeviceStatus,
+  ): Promise<void> {
     const devices = await this.getDevices();
     const deviceIndex = devices.findIndex(
-      (device) => device.deviceId === deviceId,
+      (device: Device) => device.deviceId === deviceId,
     );
     if (deviceIndex !== -1) {
       devices[deviceIndex].deviceStatus = status;

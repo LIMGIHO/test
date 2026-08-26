@@ -1,6 +1,6 @@
 import { ERROR_MESSAGE } from 'src/common/constants/message.constant';
 import WebSocket from 'ws';
-import { HttpException, HttpStatus } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 
 export interface WebSocketRequest {
   jobId: string;
@@ -17,6 +17,7 @@ export interface WebSocketResponse {
 /**
  * 외부 Device WebSocket 서버와 통신한다.
  */
+@Injectable()
 export class WebSocketClient {
   private ws?: WebSocket;
   private connected: Promise<void>;
@@ -39,7 +40,7 @@ export class WebSocketClient {
       throw new Error(ERROR_MESSAGE.WEBSOCKET_CONNECTION_FAILED);
     }
 
-    await this.registerListeners(this.ws);
+    this.registerListeners(this.ws);
   }
 
   private async connect(retry = 0): Promise<void> {
@@ -67,8 +68,13 @@ export class WebSocketClient {
 
   private registerListeners(ws: WebSocket): void {
     ws.on('message', (data) => {
+      const raw = Array.isArray(data)
+        ? Buffer.concat(data)
+        : Buffer.isBuffer(data)
+          ? data
+          : Buffer.from(data);
       const { success, jobId, message } = JSON.parse(
-        data.toString(),
+        raw.toString('utf-8'),
       ) as WebSocketResponse;
 
       const job = this.jobQueue.get(jobId);

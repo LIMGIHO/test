@@ -1,4 +1,4 @@
-import { Device, DeviceStatus } from "src/device/entity/device.entity";
+import { Device, DeviceStatus } from 'src/device/entity/device.entity';
 
 export const DEVICE_LIST: Device[] = [
   {

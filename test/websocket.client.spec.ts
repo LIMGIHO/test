@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DeviceWebSocketClient } from '../src/common/client/device-websocket.client';
 import { ERROR_MESSAGE } from 'src/common/constants/message.constant';
+import {
+  WebSocketClient,
+  WebSocketRequest,
+} from 'src/common/client/device-websocket.client';
 
 const { mockSend, webSocketConstructor, connectionState } = vi.hoisted(() => ({
   mockSend: vi.fn(),
@@ -47,7 +50,7 @@ vi.mock('ws', () => {
 });
 
 describe('WebSocketClient', () => {
-  let client: DeviceWebSocketClient;
+  let client: WebSocketClient;
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -64,9 +67,15 @@ describe('WebSocketClient', () => {
   });
 
   it('WebSocket 요청이 3초 동안 응답하지 않으면 timeout으로 실패한다', async () => {
-    client = new DeviceWebSocketClient();
+    client = new WebSocketClient();
 
-    const request = client.getJobById('JOB_001');
+    const requet: WebSocketRequest = {
+      jobId: 'JOB_001',
+      deviceId: 'DEVICE_001',
+      command: 'AUTOMATION',
+    };
+
+    const request = client.send(requet);
 
     const assertion = expect(request).rejects.toThrow(
       'WebSocket request timeout',
@@ -82,9 +91,14 @@ describe('WebSocketClient', () => {
   it('WebSocket 연결 실패 시 3번 재시도 후 최종 실패한다.', async () => {
     connectionState.failUntilAttempt = 4;
 
-    client = new DeviceWebSocketClient();
+    client = new WebSocketClient();
 
-    const request = client.getDevices();
+    const requet: WebSocketRequest = {
+      jobId: 'JOB_001',
+      deviceId: 'DEVICE_001',
+      command: 'AUTOMATION',
+    };
+    const request = client.send(requet);
 
     // 먼저 reject를 받아줄 핸들러를 등록
     const assertion = expect(request).rejects.toThrow(
@@ -102,9 +116,14 @@ describe('WebSocketClient', () => {
   it('처음 2번 연결 실패 후 3번째 시도에 성공하면 재시도를 중단한다', async () => {
     connectionState.failUntilAttempt = 2;
 
-    client = new DeviceWebSocketClient();
+    client = new WebSocketClient();
+    const requet: WebSocketRequest = {
+      jobId: 'JOB_001',
+      deviceId: 'DEVICE_001',
+      command: 'AUTOMATION',
+    };
 
-    const request = client.getDevices();
+    const request = client.send(requet);
     const assertion = expect(request).rejects.toThrow(
       ERROR_MESSAGE.WEBSOCKET_TIMEOUT,
     );

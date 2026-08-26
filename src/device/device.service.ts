@@ -7,7 +7,6 @@ import {
 import { NodeJsonDBService } from 'src/common/db/node-json-db/node-json-db.service';
 import { ERROR_MESSAGE } from 'src/common/constants/message.constant';
 import { JobService } from 'src/job/job.service';
-import { Job, JobStatus } from 'src/job/entity/job.entity';
 
 @Injectable()
 export class DeviceService {
@@ -28,19 +27,23 @@ export class DeviceService {
      */
     if (this.deviceLock.has(deviceId)) {
       throw new HttpException(
-        ERROR_MESSAGE.DEVICE_NOT_ONLINE,
+        ERROR_MESSAGE.DEVICE_JOB_IN_PROGRESS,
         HttpStatus.CONFLICT,
       );
     }
-    this.deviceLock.add(deviceId);
 
-    const jobId = this.jobService.createJobId();
+    this.deviceLock.add(deviceId);
     try {
       const device = await this.dbService.getDeviceById(deviceId);
-
-      if (device?.deviceStatus !== DeviceStatus.ONLINE) {
+      if (!device) {
         throw new HttpException(
-          ERROR_MESSAGE.DEVICE_NOT_ONLINE,
+          ERROR_MESSAGE.DEVICE_NOT_FOUND,
+          HttpStatus.NOT_FOUND,
+        );
+      }
+      if (device.deviceStatus !== DeviceStatus.ONLINE) {
+        throw new HttpException(
+          ERROR_MESSAGE.DEVICE_NOT_ONLINE(device.deviceStatus),
           HttpStatus.CONFLICT,
         );
       }
@@ -48,52 +51,44 @@ export class DeviceService {
       /**
        * 잡 생성
        */
-      const job = new Job(
-        jobId,
-        deviceId,
-        command,
-        JobStatus.PENDING,
-        new Date().toISOString(),
-        new Date().toISOString(),
-        '',
-      );
+      const job = this.jobService.createJob(deviceId, command);
       await this.dbService.addJob(job);
-
       /**
        * 디바이스 상태 변경
        */
       try {
         await this.dbService.updateDeviceStatus(deviceId, DeviceStatus.BUSY);
-      } catch (error) {
-        await this.dbService.deleteJob(job.jobId);
+      } catch {
+        await this.jobService.deleteJob(job.jobId);
         throw new HttpException(
           ERROR_MESSAGE.DEVICE_JOB_CREATION_FAILED,
           HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
 
-      /**
-       * 모바일 디바이스에 작업 요청
-       */
-      const sendRequest: WebSocketRequest = {
-        jobId: job.jobId,
-        deviceId: deviceId,
-        command: command,
-      };
-      const socketResponse = await this.webSocketClient.send(sendRequest);
+      try {
+        /**
+         * 모바일 디바이스에 작업 요청
+         */
+        const sendRequest: WebSocketRequest = {
+          jobId: job.jobId,
+          deviceId: deviceId,
+          command: command,
+        };
+        const socketResponse = await this.webSocketClient.send(sendRequest);
 
-      /**
-       * 디바이스, Job DB 상태 변경
-       */
-      this.dbService.updateDeviceStatus(deviceId, DeviceStatus.ONLINE);
-      this.dbService.updateJobStatus(jobId, JobStatus.COMPLETED);
-      this.dbService.updateJobCompleteAt(jobId);
+        /**
+         * Job 상태 변경
+         */
+        await this.jobService.completeJob(job.jobId);
 
-      return socketResponse;
-    } catch (error) {
-      this.dbService.updateDeviceStatus(deviceId, DeviceStatus.ONLINE);
-      this.dbService.updateJobStatus(jobId, JobStatus.FAILED);
-      throw error;
+        return socketResponse;
+      } catch (error) {
+        await this.jobService.failJob(job.jobId);
+        throw error;
+      } finally {
+        await this.dbService.updateDeviceStatus(deviceId, DeviceStatus.ONLINE);
+      }
     } finally {
       this.deviceLock.delete(deviceId);
     }

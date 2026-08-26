@@ -9,5 +9,4 @@ export class JobController {
   getJobById(@Param('jobId') jobId: string) {
     return this.jobService.getJobById(jobId);
   }
-
 }

@@ -1,6 +1,10 @@
 import WebSocket, { WebSocketServer } from 'ws';
-import { DevicesHandler } from '../src/device/device.handler';
-import { JobHandler } from '../src/job/job.handler';
+
+interface JobMessage {
+  jobId: string;
+  deviceId: string;
+  command: string;
+}
 
 export class MockWebSocketServer {
   private ws: WebSocketServer;
@@ -13,28 +17,31 @@ export class MockWebSocketServer {
 
   start() {
     this.ws.on('connection', (ws) => {
-      ws.on('message', async (data) => {
-        const message = JSON.parse(data.toString());
-
+      ws.on('message', (data) => {
+        let message: JobMessage;
         try {
-          // 실제 모바일 디바이스가 작업하는 것처럼 처리
-          await new Promise((resolve) => setTimeout(resolve, 1000));
+          const raw = Array.isArray(data)
+            ? Buffer.concat(data)
+            : Buffer.isBuffer(data)
+              ? data
+              : Buffer.from(data);
+          message = JSON.parse(raw.toString('utf8')) as JobMessage;
+        } catch {
+          ws.send(
+            JSON.stringify({ success: false, message: 'Invalid payload' }),
+          );
+          return;
+        }
 
+        // 실제 모바일 디바이스가 작업하는 것처럼 처리
+        setTimeout(() => {
           ws.send(
             JSON.stringify({
               success: true,
               jobId: message.jobId,
             }),
           );
-        } catch (error) {
-          ws.send(
-            JSON.stringify({
-              success: false,
-              jobId: message.jobId,
-              message: error instanceof Error ? error.message : 'Unknown error',
-            }),
-          );
-        }
+        }, 1000);
       });
     });
   }
