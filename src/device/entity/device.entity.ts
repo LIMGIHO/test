@@ -6,10 +6,12 @@ export enum DeviceStatus {
 
 export class Device {
   public deviceId: string;
+  public name: string;
   public deviceStatus: DeviceStatus;
 
-  constructor(deviceId: string) {
+  constructor(deviceId: string, name: string) {
     this.deviceId = deviceId;
+    this.name = name;
     this.deviceStatus = DeviceStatus.OFFLINE;
   }
 }

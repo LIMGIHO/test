@@ -3,12 +3,20 @@ import { AppModule } from './app.module';
 import { LoggerService } from './common/logger/logger.service';
 import { AllExceptionsFilter } from './common/filters/all-exception.filter';
 import { MockWebSocketServer } from '../mock-server/websocket-server';
+import { loadEnvFile } from 'node:process';
+import { MockServerModule } from 'mock-server/mock-server.module';
+import { WebSocketServerService } from 'mock-server/websocket-server.service';
+import { NodeJsonDB } from 'mock-server/node-json-db';
+
+loadEnvFile();
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.useGlobalFilters(new AllExceptionsFilter(app.get(LoggerService)));
 
-  const mockServer = new MockWebSocketServer();
+  const db = new NodeJsonDB();
+  const serverService = new WebSocketServerService(db);
+  const mockServer = new MockWebSocketServer(serverService);
   mockServer.start();
 
   await app.listen(process.env.PORT ?? 3000);

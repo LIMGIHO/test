@@ -6,7 +6,7 @@ export enum JobStatus {
 }
 
 export class Job {
-  public id: string;
+  public jobId: string;
   public deviceId: string;
   public command: string;
   public status: string;
@@ -15,7 +15,7 @@ export class Job {
   public completedAt: string;
 
   constructor(
-    id: string,
+    jobId: string,
     deviceId: string,
     command: string,
     status: string,
@@ -23,7 +23,7 @@ export class Job {
     startedAt: string,
     completedAt: string,
   ) {
-    this.id = id;
+    this.jobId = jobId;
     this.deviceId = deviceId;
     this.command = command;
     this.status = status;
