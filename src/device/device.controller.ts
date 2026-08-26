@@ -3,7 +3,7 @@ import { DeviceService } from './device.service';
 import type { JobRequest } from './device.service';
 import { Device } from './entity/device.entity';
 
-@Controller("/devices")
+@Controller('/devices')
 export class DeviceController {
   constructor(private readonly deviceService: DeviceService) {}
 
@@ -12,8 +12,11 @@ export class DeviceController {
     return await this.deviceService.getDevices();
   }
 
-  @Post("/:deviceId/job")
-  async createDeviceJob(@Param("deviceId") deviceId: string,@Body() job: JobRequest): Promise<Device> {
+  @Post('/:deviceId/job')
+  async createDeviceJob(
+    @Param('deviceId') deviceId: string,
+    @Body() job: JobRequest,
+  ): Promise<Device> {
     return await this.deviceService.createDeviceJob(deviceId, job);
   }
 }

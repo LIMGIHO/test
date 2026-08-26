@@ -18,7 +18,7 @@
         {
             "deviceId": "DEVICE_004",
             "name": "Galaxy Z Flip6",
-            "deviceStatus": "ONLINE"
+            "deviceStatus": "BUSY"
         },
         {
             "deviceId": "DEVICE_005",
@@ -51,6 +51,15 @@
             "command": "PENDING",
             "status": "AUTOMATION",
             "createdAt": "2026-08-25T14:50:30.762Z",
+            "startedAt": "",
+            "completedAt": ""
+        },
+        {
+            "jobId": "1ff7238a-6825-4249-a8dd-dd456ef17742",
+            "deviceId": "DEVICE_004",
+            "command": "RUNNING",
+            "status": "OPEN_TOSS_APP",
+            "createdAt": "2026-08-26T01:26:54.150Z",
             "startedAt": "",
             "completedAt": ""
         }

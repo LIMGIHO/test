@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { WebSocketServerService } from './websocket-server.service';
+import { WebSocketServerService } from './websocket.server.service';
 
 @Module({
   imports: [],
