@@ -1,0 +1,6 @@
+{
+  "vitest.nodeExecutable": "C:\\Users\\stephen.lim\\AppData\\Local\\nvm\\v24.20.0\\node.exe",
+  "terminal.integrated.env.windows": {
+    "PATH": "C:\\Users\\stephen.lim\\AppData\\Local\\nvm\\v24.20.0;C:\\Users\\stephen.lim\\AppData\\Local\\nvm\\v24.20.0\\node_modules\\corepack\\shims;${env:PATH}"
+  }
+}
