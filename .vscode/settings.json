@@ -1,6 +1,15 @@
 {
-  "vitest.nodeExecutable": "C:\\Users\\stephen.lim\\AppData\\Local\\nvm\\v24.20.0\\node.exe",
   "terminal.integrated.env.windows": {
     "PATH": "C:\\Users\\stephen.lim\\AppData\\Local\\nvm\\v24.20.0;C:\\Users\\stephen.lim\\AppData\\Local\\nvm\\v24.20.0\\node_modules\\corepack\\shims;${env:PATH}"
-  }
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "eslint.useFlatConfig": true,
+  "eslint.validate": ["typescript"],
+  "prettier.requireConfig": true
 }
