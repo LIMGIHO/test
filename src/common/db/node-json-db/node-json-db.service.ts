@@ -17,4 +17,20 @@ export class NodeJsonDbService {
       ),
     );
   }
+
+  async get<T>(path: string): Promise<T | null> {
+    try {
+      return (await this.db.getData(path)) as T;
+    } catch {
+      return null;
+    }
+  }
+
+  async set<T>(path: string, data: T, override = true) {
+    await this.db.push(path, data, override);
+  }
+
+  async remove(path: string) {
+    await this.db.delete(path);
+  }
 }

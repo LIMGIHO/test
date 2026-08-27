@@ -2,12 +2,11 @@ import { Inject, Injectable } from '@nestjs/common';
 import { HttpClientService } from 'src/common/http/http-client.service';
 import { ReservationProviderRequestDto } from './dto/reservation-provider.request.dto';
 import { ReservationProviderResponseDto } from './dto/reservation-provider.response.dto';
-import { ProviderError } from './error/provider-reservation.error';
 import {
-  HttpNetworkError,
-  HttpResponseError,
-  HttpTimeoutError,
-} from 'src/common/http/http.error';
+  LastErrorCode,
+  ProviderError,
+  toProviderError,
+} from './error/provider-reservation.error';
 
 @Injectable()
 export class ReservationProviderService {
@@ -38,7 +37,10 @@ export class ReservationProviderService {
       );
 
       if (!response?.data?.reservationId) {
-        throw new ProviderError('INVALID_PROVIDER_RESPONSE');
+        throw new ProviderError(
+          LastErrorCode.INVALID_PROVIDER_RESPONSE,
+          response.status,
+        );
       }
       const result: ReservationProviderResponseDto = {
         reservationId: response.data.reservationId,
@@ -46,23 +48,7 @@ export class ReservationProviderService {
 
       return result;
     } catch (error) {
-      if (error instanceof HttpTimeoutError) {
-        throw new ProviderError('PROVIDER_TIMEOUT');
-      }
-
-      if (error instanceof HttpNetworkError) {
-        throw new ProviderError('PROVIDER_NETWORK_ERROR');
-      }
-
-      if (error instanceof HttpResponseError) {
-        if (error.status === 409) {
-          throw new ProviderError('PROVIDER_REJECTED');
-        }
-
-        throw new ProviderError('PROVIDER_HTTP_ERROR');
-      }
-
-      throw error;
+      throw toProviderError(error);
     }
   }
 }

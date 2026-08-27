@@ -1,0 +1,30 @@
+{
+    "devices": [
+        {
+            "deviceId": "DEVICE_001",
+            "name": "Galaxy S25",
+            "deviceStatus": "ONLINE"
+        },
+        {
+            "deviceId": "DEVICE_002",
+            "name": "Galaxy S24",
+            "deviceStatus": "OFFLINE"
+        },
+        {
+            "deviceId": "DEVICE_003",
+            "name": "Galaxy Z Fold6",
+            "deviceStatus": "BUSY"
+        },
+        {
+            "deviceId": "DEVICE_004",
+            "name": "Galaxy Z Flip6",
+            "deviceStatus": "ONLINE"
+        },
+        {
+            "deviceId": "DEVICE_005",
+            "name": "Galaxy A55",
+            "deviceStatus": "OFFLINE"
+        }
+    ],
+    "jobs": []
+}

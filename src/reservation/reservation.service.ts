@@ -4,6 +4,7 @@ import { Reservation, ReservationStatus } from './entity/reservation.entity';
 import { ReservationProviderService } from './reservation.provider.service';
 import { ProviderError } from './error/provider-reservation.error';
 import { ReservationRepository } from './reservation.repository';
+import { ReservationNotFoundError } from './error/reservation.error';
 
 @Injectable()
 export class ReservationService {
@@ -16,8 +17,17 @@ export class ReservationService {
 
   async createReservation(request: CreateReservationRequestDto) {
     /**
+     * TODO
+     * 이미 요청한 예약이 있는지 확인
+     */
+    const exist = await this.repository.getReservation(request.requestId);
+    if (exist) {
+    }
+
+    /**
      * Reservation 객체 생성
      */
+    const currentTime = new Date().toISOString();
     const reservation = new Reservation(
       request.requestId,
       request.resourceId,
@@ -26,36 +36,50 @@ export class ReservationService {
       request.endsAt,
       ReservationStatus.PENDING,
       null,
-      0,
+      1,
       null,
-      new Date().toISOString(),
+      currentTime,
+      currentTime,
     );
 
-    /**
-     * Provider 예약 호출
-     */
-    let reservationStatus = ReservationStatus.CONFIRMED;
-    let reservationId: string;
-    try {
-      const { reservationId: id } = await this.providerService.reserve(request);
-      reservationId = id;
-    } catch (error) {
-      if (error instanceof ProviderError) {
-        reservationStatus = error.reservationStatus;
-      }
+    await this.repository.saveReservation(reservation);
 
-      throw error;
+    /**
+     * Provider 호출
+     */
+    try {
+      const { reservationId } = await this.providerService.reserve(request);
+      reservation.confirm(reservationId);
+    } catch (error) {
+      if (!(error instanceof ProviderError)) {
+        throw error;
+      }
+      reservation.fail(error.reservationStatus, {
+        code: error.code,
+        message: error.message,
+        providerStatus: error.providerStatus,
+      });
+      await this.repository.saveReservation(reservation);
+      return reservation;
     }
 
     /**
      * Provider 응답 DB 반영
      */
-    reservation.setStatus(reservationStatus);
-    this.repository.saveReservation(reservation);
+    await this.repository.saveReservation(reservation);
 
     /**
      * 응답 반환
      */
+    return reservation;
+  }
+
+  async getReservation(requestId: string): Promise<Reservation> {
+    const reservation = await this.repository.getReservation(requestId);
+    if (!reservation) {
+      throw new ReservationNotFoundError(requestId);
+    }
+
     return reservation;
   }
 }

@@ -1,5 +1,7 @@
 export const ERROR_MSG = {
   RESERVATION_PERIOD_INVALID: '예약 종료 시간은 시작 시간보다 이후여야 합니다.',
+  RESERVATION_NOT_FOUND: (requestId: string) =>
+    `RequestId: ${requestId}(을)를 찾을수 없습니다.`,
 
   PROVIDER_REJECTED: 'PROVIDER_REJECTED',
   PROVIDER_HTTP_ERROR: 'PROVIDER_HTTP_ERROR',

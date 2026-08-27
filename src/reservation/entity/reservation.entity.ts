@@ -1,5 +1,3 @@
-import { BadRequestException } from '@nestjs/common';
-import { ERROR_MSG } from 'src/common/constants/message';
 import { isValidReservationPeriod } from '../rule/reservation-period.rule';
 import { InvalidReservationPeriodError } from '../error/reservation.error';
 import { LastErrorCode } from '../error/provider-reservation.error';
@@ -60,7 +58,15 @@ export class Reservation {
     this.updatedAt = updatedAt;
   }
 
-  fail(status: ReservationStatus) {
+  fail(status: ReservationStatus, lastError: ReservationError) {
     this.status = status;
+    this.lastError = lastError;
+    this.updatedAt = new Date().toISOString();
+  }
+
+  confirm(reservationId: string) {
+    this.status = ReservationStatus.CONFIRMED;
+    this.providerReservationId = reservationId;
+    this.updatedAt = new Date().toISOString();
   }
 }
