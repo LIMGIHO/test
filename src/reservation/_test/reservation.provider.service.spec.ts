@@ -18,7 +18,7 @@ import { ReservationStatus } from '../entity/reservation.entity';
 describe('ReservationService', () => {
   let providerService: ReservationProviderService;
 
-  const mockhttpService = {
+  const mockHttpService = {
     post: vi.fn(),
   };
 
@@ -29,7 +29,7 @@ describe('ReservationService', () => {
         ReservationProviderService,
         {
           provide: HttpClientService,
-          useValue: mockhttpService,
+          useValue: mockHttpService,
         },
       ],
     }).compile();
@@ -49,7 +49,7 @@ describe('ReservationService', () => {
         startsAt: '2026-08-27T10:00:00+09:00',
         endsAt: '2026-08-27T11:00:00+09:00',
       };
-      mockhttpService.post.mockResolvedValue({
+      mockHttpService.post.mockResolvedValue({
         status: 200,
         data: {
           reservationId: 'res_001',
@@ -64,9 +64,9 @@ describe('ReservationService', () => {
       const result = await providerService.reserve(request);
 
       // then
-      expect(mockhttpService.post).toHaveBeenCalledTimes(1);
-      expect(mockhttpService.post).toHaveBeenCalledWith(
-        'http://localhost:4000',
+      expect(mockHttpService.post).toHaveBeenCalledTimes(1);
+      expect(mockHttpService.post).toHaveBeenCalledWith(
+        'http://localhost:4000/reservations',
         request,
       );
 
@@ -75,7 +75,7 @@ describe('ReservationService', () => {
     });
     it('프로바이더가 409를 반환하면 PROVIDER_REJECTED 에러를 발생시킨다.', async () => {
       // given
-      const code: LastErrorCode = 'PROVIDER_REJECTED';
+      const code = LastErrorCode.PROVIDER_REJECTED;
       const request: CreateReservationRequestDto = {
         requestId: 'req_001',
         resourceId: 'res_001',
@@ -83,7 +83,7 @@ describe('ReservationService', () => {
         startsAt: '2026-08-27T10:00:00+09:00',
         endsAt: '2026-08-27T10:00:00+09:00',
       };
-      mockhttpService.post.mockRejectedValue(new HttpResponseError(409));
+      mockHttpService.post.mockRejectedValue(new HttpResponseError(409));
 
       try {
         await providerService.reserve(request);
@@ -94,7 +94,7 @@ describe('ReservationService', () => {
         const providerError = error as ProviderError;
 
         expect(providerError.code).toBe(code);
-        expect(providerError.getStatus()).toBe(409);
+        expect(providerError.providerStatus).toBe(409);
         expect(providerError.reservationStatus).toEqual(
           ReservationStatus.REJECTED,
         );
@@ -102,7 +102,7 @@ describe('ReservationService', () => {
     });
     it('프로바이더가 502를 반환하면 PROVIDER_HTTP_ERROR 에러를 발생시킨다.', async () => {
       // given
-      const code: LastErrorCode = 'PROVIDER_HTTP_ERROR';
+      const code = LastErrorCode.PROVIDER_HTTP_ERROR;
       const request: CreateReservationRequestDto = {
         requestId: 'req_001',
         resourceId: 'res_001',
@@ -110,7 +110,7 @@ describe('ReservationService', () => {
         startsAt: '2026-08-27T10:00:00+09:00',
         endsAt: '2026-08-27T10:00:00+09:00',
       };
-      mockhttpService.post.mockRejectedValue(new HttpResponseError(502));
+      mockHttpService.post.mockRejectedValue(new HttpResponseError(502));
 
       try {
         await providerService.reserve(request);
@@ -121,7 +121,7 @@ describe('ReservationService', () => {
         const providerError = error as ProviderError;
 
         expect(providerError.code).toBe(code);
-        expect(providerError.getStatus()).toBe(502);
+        expect(providerError.providerStatus).toBe(502);
         expect(providerError.reservationStatus).toEqual(
           ReservationStatus.FAILED,
         );
@@ -129,7 +129,7 @@ describe('ReservationService', () => {
     });
     it('프로바이더가 요청제한시간이 초과되면 PROVIDER_TIMEOUT 에러를 발생시킨다.', async () => {
       // given
-      const code: LastErrorCode = 'PROVIDER_TIMEOUT';
+      const code = LastErrorCode.PROVIDER_TIMEOUT;
       const request: CreateReservationRequestDto = {
         requestId: 'req_001',
         resourceId: 'res_001',
@@ -137,7 +137,7 @@ describe('ReservationService', () => {
         startsAt: '2026-08-27T10:00:00+09:00',
         endsAt: '2026-08-27T10:00:00+09:00',
       };
-      mockhttpService.post.mockRejectedValue(new HttpTimeoutError());
+      mockHttpService.post.mockRejectedValue(new HttpTimeoutError());
 
       try {
         await providerService.reserve(request);
@@ -148,7 +148,7 @@ describe('ReservationService', () => {
         const providerError = error as ProviderError;
 
         expect(providerError.code).toBe(code);
-        expect(providerError.getStatus()).toBe(504);
+        expect(providerError.providerStatus).toBe(null);
         expect(providerError.reservationStatus).toEqual(
           ReservationStatus.FAILED,
         );
@@ -156,7 +156,7 @@ describe('ReservationService', () => {
     });
     it('프로바이더 요청 후 네트워크 에러 발생시 PROVIDER_NETWORK_ERROR 에러를 발생시킨다.', async () => {
       // given
-      const code: LastErrorCode = 'PROVIDER_NETWORK_ERROR';
+      const code = LastErrorCode.PROVIDER_NETWORK_ERROR;
       const request: CreateReservationRequestDto = {
         requestId: 'req_001',
         resourceId: 'res_001',
@@ -164,7 +164,7 @@ describe('ReservationService', () => {
         startsAt: '2026-08-27T10:00:00+09:00',
         endsAt: '2026-08-27T10:00:00+09:00',
       };
-      mockhttpService.post.mockRejectedValue(new HttpNetworkError());
+      mockHttpService.post.mockRejectedValue(new HttpNetworkError());
 
       try {
         await providerService.reserve(request);
@@ -175,7 +175,7 @@ describe('ReservationService', () => {
         const providerError = error as ProviderError;
 
         expect(providerError.code).toBe(code);
-        expect(providerError.getStatus()).toBe(503);
+        expect(providerError.providerStatus).toBe(null);
         expect(providerError.reservationStatus).toEqual(
           ReservationStatus.FAILED,
         );
@@ -183,7 +183,7 @@ describe('ReservationService', () => {
     });
     it('프로바이더가 정상응답이 왔지만 reservationId가 없다면 INVALID_PROVIDER_RESPONSE 에러를 발생시킨다.', async () => {
       // given
-      const code: LastErrorCode = 'INVALID_PROVIDER_RESPONSE';
+      const code = LastErrorCode.INVALID_PROVIDER_RESPONSE;
       const request: CreateReservationRequestDto = {
         requestId: 'req_001',
         resourceId: 'res_001',
@@ -191,7 +191,10 @@ describe('ReservationService', () => {
         startsAt: '2026-08-27T10:00:00+09:00',
         endsAt: '2026-08-27T10:00:00+09:00',
       };
-      mockhttpService.post.mockResolvedValue({});
+      const status = 204;
+      mockHttpService.post.mockResolvedValue({
+        status: status,
+      });
 
       try {
         await providerService.reserve(request);
@@ -203,7 +206,7 @@ describe('ReservationService', () => {
         const providerError = error as ProviderError;
 
         expect(providerError.code).toBe(code);
-        expect(providerError.getStatus()).toBe(424);
+        expect(providerError.providerStatus).toBe(status);
         expect(providerError.reservationStatus).toEqual(
           ReservationStatus.FAILED,
         );

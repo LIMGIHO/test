@@ -26,7 +26,7 @@ export class Reservation {
   attemptCount: number;
   lastError: ReservationError;
   createdAt: string;
-  updatedAt?: string;
+  updatedAt: string;
 
   constructor(
     requestId: string,
@@ -36,12 +36,12 @@ export class Reservation {
     endsAt: string,
     status: ReservationStatus,
     providerReservationId: string | null,
-    attempCount: number,
+    attemptCount: number,
     lastError: ReservationError | null,
     createdAt: string,
-    updatedAt?: string,
+    updatedAt: string,
   ) {
-    if (isValidReservationPeriod(startsAt, endsAt)) {
+    if (!isValidReservationPeriod(startsAt, endsAt)) {
       throw new InvalidReservationPeriodError();
     }
 
@@ -52,7 +52,7 @@ export class Reservation {
     this.endsAt = endsAt;
     this.status = status;
     this.providerReservationId = providerReservationId;
-    this.attemptCount = attempCount;
+    this.attemptCount = attemptCount;
     this.lastError = lastError;
     this.createdAt = createdAt;
     this.updatedAt = updatedAt;
@@ -66,7 +66,15 @@ export class Reservation {
 
   confirm(reservationId: string) {
     this.status = ReservationStatus.CONFIRMED;
+    this.lastError = null;
     this.providerReservationId = reservationId;
+    this.updatedAt = new Date().toISOString();
+  }
+
+  retry() {
+    this.status = ReservationStatus.PENDING;
+    this.attemptCount++;
+    this.lastError = null;
     this.updatedAt = new Date().toISOString();
   }
 }

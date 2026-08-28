@@ -6,7 +6,8 @@ import path from 'node:path';
 export class NodeJsonDbService {
   private readonly db: JsonDB;
   constructor() {
-    const dbPath = path.join(process.cwd(), 'data', 'db');
+    const dataFile = process.env.DATA_FILE ?? './data/db.json';
+    const dbPath = path.resolve(dataFile);
 
     this.db = new JsonDB(
       new Config(

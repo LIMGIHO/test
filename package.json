@@ -5,7 +5,7 @@
   "scripts": {
     "start": "nest start",
     "start:dev": "nest start --watch",
-    "start:provider": "ts-node src/provider-mock.main.ts",
+    "start:provider": "ts-node src/provider-mock/provider-mock.main.ts",
     "start:prod": "node dist/main.js",
     "build": "nest build",
     "test": "vitest run",
@@ -31,8 +31,10 @@
     "@eslint/js": "^10.0.1",
     "@nestjs/cli": "^11.0.0",
     "@nestjs/testing": "^11.1.0",
+    "@types/express": "^5.0.6",
     "@types/node": "^22.0.0",
     "@types/supertest": "^6.0.3",
+    "concurrently": "^10.0.5",
     "eslint": "^10.0.1",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.4",
@@ -40,6 +42,7 @@
     "nock": "^14.0.10",
     "prettier": "^3.6.2",
     "supertest": "^7.1.4",
+    "ts-node": "^10.9.2",
     "typescript": "^5.9.0",
     "typescript-eslint": "^8.41.0",
     "vitest": "^3.2.0"

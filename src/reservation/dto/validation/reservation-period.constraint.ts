@@ -11,7 +11,7 @@ import { isValidReservationPeriod } from 'src/reservation/rule/reservation-perio
   name: 'reservationPeriod',
   async: false,
 })
-export class ReservationPeriodContraint implements ValidatorConstraintInterface {
+export class ReservationPeriodConstraint implements ValidatorConstraintInterface {
   validate(
     value: string,
     args?: ValidationArguments,

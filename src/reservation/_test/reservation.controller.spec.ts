@@ -3,9 +3,10 @@ import { ReservationController } from '../reservation.controller';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CreateReservationRequestDto } from '../dto/create-reservation.request.dto';
 import { ReservationService } from '../reservation.service';
-import { Expose, plainToInstance } from 'class-transformer';
+import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { ERROR_MSG } from 'src/common/constants/message';
+import type { Response } from 'express';
 
 describe('ReservationController', () => {
   let controller: ReservationController;
@@ -14,6 +15,10 @@ describe('ReservationController', () => {
   const mockReservationService = {
     createReservation: vi.fn(),
   };
+
+  const response = {
+    status: vi.fn().mockReturnThis(),
+  } as unknown as Response;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -40,9 +45,12 @@ describe('ReservationController', () => {
         startsAt: '2026-08-27T10:00:00+09:00',
         endsAt: '2026-08-27T11:00:00+09:00',
       };
-      mockReservationService.createReservation.mockResolvedValue(undefined);
+      mockReservationService.createReservation.mockResolvedValue({
+        reservation: null,
+        isCreated: true,
+      });
       // when
-      await controller.CreateReservation(request);
+      await controller.createReservation(request, response);
 
       // then
       expect(mockReservationService.createReservation).toHaveBeenCalledWith(

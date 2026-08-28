@@ -14,7 +14,9 @@ export class ReservationProviderService {
   constructor(
     @Inject(HttpClientService) private readonly client: HttpClientService,
   ) {
-    const url = process.env.PROVIDER_BASE_URL;
+    const PROVIDER_URL =
+      process.env.PROVIDER_BASE_URL ?? 'http://localhost:4000';
+    const url = PROVIDER_URL;
     if (!url) {
       throw Error();
     }
@@ -25,18 +27,14 @@ export class ReservationProviderService {
   async reserve(
     request: ReservationProviderRequestDto,
   ): Promise<ReservationProviderResponseDto> {
-    /**
-     * TODO
-     * 동시처리 제어 추가.
-     */
-
     try {
       const response = await this.client.post<ReservationProviderResponseDto>(
-        this.url,
+        `${this.url}/reservations`,
         request,
       );
 
-      if (!response?.data?.reservationId) {
+      const reservationId = response?.data?.reservationId;
+      if (typeof reservationId !== 'string' || reservationId.trim() === '') {
         throw new ProviderError(
           LastErrorCode.INVALID_PROVIDER_RESPONSE,
           response.status,

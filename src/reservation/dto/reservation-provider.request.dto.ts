@@ -1,5 +1,5 @@
 import { IsISO8601, IsNotEmpty, IsString, Validate } from 'class-validator';
-import { ReservationPeriodContraint } from './validation/reservation-period.constraint';
+import { ReservationPeriodConstraint } from './validation/reservation-period.constraint';
 
 export class ReservationProviderRequestDto {
   @IsString()
@@ -20,6 +20,6 @@ export class ReservationProviderRequestDto {
 
   @IsISO8601()
   @IsNotEmpty()
-  @Validate(ReservationPeriodContraint)
+  @Validate(ReservationPeriodConstraint)
   endsAt!: string;
 }

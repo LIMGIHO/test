@@ -15,6 +15,26 @@ export class ReservationRepository {
   }
 
   async getReservation(requestId: string): Promise<Reservation | null> {
-    return await this.dbService.get(`/reservation/${requestId}`);
+    const result = (await this.dbService.get(
+      `/reservation/${requestId}`,
+    )) as Reservation;
+
+    if (!result) {
+      return null;
+    }
+
+    return new Reservation(
+      result.requestId,
+      result.resourceId,
+      result.userId,
+      result.startsAt,
+      result.endsAt,
+      result.status,
+      result.providerReservationId,
+      result.attemptCount,
+      result.lastError,
+      result.createdAt,
+      result.updatedAt,
+    );
   }
 }

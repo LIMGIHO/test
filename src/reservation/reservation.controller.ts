@@ -1,7 +1,18 @@
-import { Body, Controller, Get, Inject, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Inject,
+  Param,
+  Post,
+  Res,
+} from '@nestjs/common';
 import { CreateReservationRequestDto } from './dto/create-reservation.request.dto';
 import { ReservationService } from './reservation.service';
 import { Reservation } from './entity/reservation.entity';
+import type { Response } from 'express';
 
 @Controller('reservations')
 export class ReservationController {
@@ -13,12 +24,23 @@ export class ReservationController {
   @Post()
   async createReservation(
     @Body() request: CreateReservationRequestDto,
+    @Res({ passthrough: true }) response: Response,
   ): Promise<Reservation> {
-    return await this.reservationService.createReservation(request);
+    const result = await this.reservationService.createReservation(request);
+    response.status(result.isCreated ? 201 : 200);
+    return result.reservation;
   }
 
   @Get(':requestId')
   async getReservation(@Param('requestId') requestId: string) {
     return await this.reservationService.getReservation(requestId);
+  }
+
+  @Post(':requestId/retry')
+  @HttpCode(HttpStatus.OK)
+  async retryReservation(
+    @Param('requestId') requestId: string,
+  ): Promise<Reservation> {
+    return await this.reservationService.retryReservation(requestId);
   }
 }
